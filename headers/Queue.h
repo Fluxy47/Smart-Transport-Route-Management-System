@@ -18,6 +18,20 @@ private:
 public:
     Queue() : front(nullptr), rear(nullptr), size(0) {}
 
+    // Deep copy — walk the original chain and re-enqueue each passenger
+    Queue(const Queue& other) : front(nullptr), rear(nullptr), size(0) {
+        QNode* curr = other.front;
+        while (curr) { enqueue(curr->passenger); curr = curr->next; }
+    }
+
+    Queue& operator=(const Queue& other) {
+        if (this == &other) return *this;
+        while (!isEmpty()) dequeue();
+        QNode* curr = other.front;
+        while (curr) { enqueue(curr->passenger); curr = curr->next; }
+        return *this;
+    }
+
     ~Queue() {
         while (!isEmpty()) dequeue();
     }

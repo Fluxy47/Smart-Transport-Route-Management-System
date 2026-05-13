@@ -128,13 +128,30 @@ public:
 
     void displayNetwork() const {
         if (stops.empty()) { cout << "  No stops in network." << endl; return; }
-        cout << "  City Network:" << endl;
-        for (auto& [id, stop] : stops) {
-            cout << "    " << stop.name << " → ";
-            for (int nb : adjList.at(id))
-                cout << stops.at(nb).name << "  ";
+        cout << "  +-----------------------------------------+" << endl;
+        cout << "  | Stop          Connected To              |" << endl;
+        cout << "  +-----------------------------------------+" << endl;
+        vector<int> ids;
+        for (auto& [id, s] : stops) ids.push_back(id);
+        sort(ids.begin(), ids.end());
+        for (int id : ids) {
+            const BusStop& s = stops.at(id);
+            string nameCol = "#" + to_string(s.id) + " " + s.name;
+            while ((int)nameCol.size() < 22) nameCol += ' ';
+            cout << "  | " << nameCol << " -> ";
+            const auto& neighbors = adjList.at(id);
+            if (neighbors.empty()) {
+                cout << "(none)";
+            } else {
+                for (int i = 0; i < (int)neighbors.size(); i++) {
+                    int nb = neighbors[i];
+                    cout << "#" << nb << " " << stops.at(nb).name;
+                    if (i < (int)neighbors.size() - 1) cout << ", ";
+                }
+            }
             cout << endl;
         }
+        cout << "  +-----------------------------------------+" << endl;
     }
 
     bool stopExists(int id) const { return stops.count(id) > 0; }
